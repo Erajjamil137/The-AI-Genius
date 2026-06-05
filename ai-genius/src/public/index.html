@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Genius · API Test Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #151821;
+      --card:      #1c2030;
+      --border:    #272b3a;
+      --accent:    #6c63ff;
+      --accent2:   #a78bfa;
+      --green:     #34d399;
+      --red:       #f87171;
+      --amber:     #fbbf24;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .logo {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 22px;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p  { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Token bar ── */
+    #token-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    #token-bar label { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+    #token-display {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--accent2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .pill {
+      font-size: .72rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: #1e293b;
+      color: var(--muted);
+    }
+    .pill.active { background: rgba(52,211,153,.15); color: var(--green); }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: var(--accent); }
+
+    .card-head {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .method {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .method.get    { background: rgba(52,211,153,.15); color: var(--green); }
+    .method.post   { background: rgba(108,99,255,.2);  color: var(--accent2); }
+    .method.delete { background: rgba(248,113,113,.15); color: var(--red); }
+
+    .route {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      color: var(--text);
+      flex: 1;
+    }
+    .badge {
+      font-size: .68rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .badge-all     { border-color: var(--green);  color: var(--green); }
+    .badge-premium { border-color: var(--accent2); color: var(--accent2); }
+    .badge-admin   { border-color: var(--amber);   color: var(--amber); }
+
+    .card-body { padding: 14px 18px; }
+
+    /* ── Login form ── */
+    .form-row {
+      display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .form-row input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: .82rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+      min-width: 120px;
+    }
+    .form-row input:focus { border-color: var(--accent); }
+
+    /* ── Quick-fill buttons ── */
+    .quick-fill {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .qf {
+      font-size: .72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .qf:hover { border-color: var(--accent); color: var(--accent2); }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary  { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-green    { background: rgba(52,211,153,.15); color: var(--green); border: 1px solid rgba(52,211,153,.3); }
+    .btn-red      { background: rgba(248,113,113,.15); color: var(--red); border: 1px solid rgba(248,113,113,.3); }
+    .btn-ghost    { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Response box ── */
+    .response {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: none;
+    }
+    .response.visible { display: block; }
+    .res-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: .75rem;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .ok  { background: var(--green); }
+    .err { background: var(--red); }
+    .res-body {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--text);
+      padding: 10px 12px;
+      white-space: pre;
+      overflow-x: auto;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin: 28px 0 12px;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧠</div>
+  <div>
+    <h1>AI-Genius</h1>
+    <p>JWT Auth · Browser Test Dashboard</p>
+  </div>
+</header>
+
+<!-- Token status bar -->
+<div id="token-bar">
+  <label>ACCESS TOKEN</label>
+  <span id="token-display">— not set —</span>
+  <span class="pill" id="token-pill">No token</span>
+</div>
+
+<!-- ── AUTH SECTION ── -->
+<div class="section-label">🔐 Auth Endpoints</div>
+<div class="grid">
+
+  <!-- Login -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method post">POST</span>
+      <span class="route">/api/auth/login</span>
+    </div>
+    <div class="card-body">
+      <div class="quick-fill">
+        <button class="qf" onclick="fillLogin('admin@aigenius.com','Admin@123')">👑 Admin</button>
+        <button class="qf" onclick="fillLogin('premium@aigenius.com','Premium@123')">⭐ Premium</button>
+        <button class="qf" onclick="fillLogin('free@aigenius.com','Free@123')">🆓 Free</button>
+        <button class="qf" onclick="fillLogin('admin@aigenius.com','WRONG')">❌ Bad pass</button>
+      </div>
+      <div class="form-row">
+        <input id="login-email"    type="email"    placeholder="email" value="admin@aigenius.com" />
+        <input id="login-password" type="password" placeholder="password" value="Admin@123" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Send Login Request</button>
+      <div class="response" id="res-login"></div>
+    </div>
+  </div>
+
+  <!-- Refresh -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method post">POST</span>
+      <span class="route">/api/auth/refresh</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Uses the <code style="color:var(--accent2)">refreshToken</code> httpOnly cookie set during login. No manual input needed.</p>
+      <button class="btn btn-green" onclick="doRefresh()">Send Refresh Request</button>
+      <div class="response" id="res-refresh"></div>
+    </div>
+  </div>
+
+  <!-- Logout -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method post">POST</span>
+      <span class="route">/api/auth/logout</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Sends <code style="color:var(--accent2)">Authorization: Bearer &lt;token&gt;</code>. Clears the cookie and revokes the refresh token from the whitelist.</p>
+      <button class="btn btn-red" onclick="doLogout()">Send Logout Request</button>
+      <div class="response" id="res-logout"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── AI SECTION ── -->
+<div class="section-label">🤖 AI Endpoints</div>
+<div class="grid">
+
+  <!-- free-model -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method get">GET</span>
+      <span class="route">/api/ai/free-model</span>
+      <span class="badge badge-all">All roles</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Any authenticated user can access this. Uses current access token.</p>
+      <button class="btn btn-ghost" onclick="doFreeModel()">Send Request</button>
+      <div class="response" id="res-free"></div>
+    </div>
+  </div>
+
+  <!-- premium-model -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method post">POST</span>
+      <span class="route">/api/ai/premium-model</span>
+      <span class="badge badge-premium">Premium / Admin</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Requires <strong>Premium_User</strong> or <strong>Admin</strong> role. Log in as Free_User to see a 403.</p>
+      <button class="btn btn-ghost" onclick="doPremiumModel()">Send Request</button>
+      <div class="response" id="res-premium"></div>
+    </div>
+  </div>
+
+  <!-- purge-cache -->
+  <div class="card">
+    <div class="card-head">
+      <span class="method delete">DELETE</span>
+      <span class="route">/api/ai/purge-cache</span>
+      <span class="badge badge-admin">Admin only</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px;">Requires <strong>Admin</strong> role. Log in as Premium or Free to see a 403.</p>
+      <button class="btn btn-red" onclick="doPurgeCache()">Send Request</button>
+      <div class="response" id="res-purge"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let accessToken = '';
+
+  /* ── Helpers ─────────────────────────────────────────────── */
+
+  function setToken(t) {
+    accessToken = t || '';
+    const display = document.getElementById('token-display');
+    const pill    = document.getElementById('token-pill');
+    if (accessToken) {
+      display.textContent = accessToken;
+      pill.textContent = '✅ Token active';
+      pill.className = 'pill active';
+    } else {
+      display.textContent = '— not set —';
+      pill.textContent = 'No token';
+      pill.className = 'pill';
+    }
+  }
+
+  function showResponse(id, status, data) {
+    const el = document.getElementById(id);
+    el.classList.add('visible');
+    const isOk = status >= 200 && status < 300;
+    el.innerHTML = `
+      <div class="res-head">
+        <div class="status-dot ${isOk ? 'ok' : 'err'}"></div>
+        <strong style="color:${isOk ? 'var(--green)' : 'var(--red)'}">${status}</strong>
+        <span style="color:var(--muted);font-size:.72rem">${isOk ? 'OK' : 'Error'}</span>
+      </div>
+      <div class="res-body">${JSON.stringify(data, null, 2)}</div>
+    `;
+  }
+
+  async function apiFetch(method, url, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessToken) headers['Authorization'] = 'Bearer ' + accessToken;
+    const opts = { method, headers, credentials: 'include' }; // credentials: include → sends cookies
+    if (body) opts.body = JSON.stringify(body);
+    const res  = await fetch(url, opts);
+    const json = await res.json().catch(() => ({ raw: res.statusText }));
+    return { status: res.status, data: json };
+  }
+
+  /* ── Quick-fill ─────────────────────────────────────────── */
+  function fillLogin(email, password) {
+    document.getElementById('login-email').value    = email;
+    document.getElementById('login-password').value = password;
+  }
+
+  /* ── Auth endpoints ─────────────────────────────────────── */
+  async function doLogin() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const { status, data } = await apiFetch('POST', '/api/auth/login', { email, password });
+    if (data.accessToken) setToken(data.accessToken);
+    showResponse('res-login', status, data);
+  }
+
+  async function doRefresh() {
+    const { status, data } = await apiFetch('POST', '/api/auth/refresh');
+    if (data.accessToken) setToken(data.accessToken);
+    showResponse('res-refresh', status, data);
+  }
+
+  async function doLogout() {
+    const { status, data } = await apiFetch('POST', '/api/auth/logout');
+    if (status === 200) setToken('');
+    showResponse('res-logout', status, data);
+  }
+
+  /* ── AI endpoints ────────────────────────────────────────── */
+  async function doFreeModel() {
+    const { status, data } = await apiFetch('GET', '/api/ai/free-model');
+    showResponse('res-free', status, data);
+  }
+
+  async function doPremiumModel() {
+    const { status, data } = await apiFetch('POST', '/api/ai/premium-model', {});
+    showResponse('res-premium', status, data);
+  }
+
+  async function doPurgeCache() {
+    const { status, data } = await apiFetch('DELETE', '/api/ai/purge-cache');
+    showResponse('res-purge', status, data);
+  }
+</script>
+</body>
+</html>
